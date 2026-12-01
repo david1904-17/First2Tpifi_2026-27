@@ -12,24 +12,51 @@
    <?php 
      include_once ("commonCode.php"); 
      navigationBar("products" ,$lang);
-     $namesOfProducts = ["Ronaldo", "Cancelo", "Totti", "Cardoso","Jonas", "Mbappe"];
-     $imagesOfProducts = ["images/Ronaldo.png", "images/cancelo.png", "images/totti.png", "images/cardoso.png", "images/jonas.png", "images/mbappe.png"];
-     $pricesOfProducts = [200000.000, 100000.00, 75000.00, 75000.00, 50000.00, 150000.00];
    ?>
+   <form>
+    <select name="OptionToCompare">
+        <option value=0> Equal</option>
+        <option value=1> Bigger than</option>
+        <option value=2> Smaller than</option>
+    </select>
+    <input name="PriceToCompareAgainst" type="number"> 
+    <button type="submit">Filter</button>
+
+   </form>
     <div class="AllItems">
-
-    <?php
-    for ($i = 0; $i < count($namesOfProducts); $i++) {
-        ?>
-        <div class="oneItem">
-            <div><?= $namesOfProducts[$i] ?></div>
-            <img src="<?= $imagesOfProducts[$i] ?>" alt= "$namesOfProducts[$i]">
-            <div><?= $translations["ProductsPagePrice"] ?> $<?=$pricesOfProducts[$i] ?></div>
-        </div>
         <?php
+        $productFile = fopen("Products.csv", "r");
 
-    }
-    ?>
+        fgets($productFile);
+
+        while(!feof($productFile)){
+                $newProductLine=fgets($productFile);
+                $oneProductArrayItems = explode(";", $newProductLine);
+                if(count($oneProductArrayItems) == 6){
+
+                    if(isset($_GET["OptionToCompare"],$_GET["PriceToCompareAgainst"],)){
+                    
+                    }
+        ?>
+
+                <div class="oneItem">
+                    <div><?= $oneProductArrayItems[0] ?></div>
+                    <img src="images/<?= $oneProductArrayItems[1] ?>" alt=" <?= $oneProductArrayItems[0] ?>">
+                    <div><?= $translations["ProductsPagePrice"] ?> $<?=$oneProductArrayItems[2] ?></div>
+                    <div>
+                        <?=
+                        
+                        print ($lang=="en")?$oneProductArrayItems[3]:$oneProductArrayItems[4];
+                        ?>
+                        </div>
+                        <div><?= $translations["StockText"] ?>: <?=$oneProductArrayItems[5] ?></div>
+                </div>
+
+        <?php
+                }
+            }
+        ?>
+        
     </div>
 </body>
 
