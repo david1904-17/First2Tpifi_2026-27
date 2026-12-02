@@ -15,11 +15,11 @@
    ?>
    <form>
     <select name="OptionToCompare">
-        <option value=0> Equal</option>
-        <option value=1> Bigger than</option>
-        <option value=2> Smaller than</option>
+        <option value=0 <?= (isset($_GET["OptionToCompare"]) && $_GET["OptionToCompare"] == 0)? "selected" : "" ?>> Equal</option>
+        <option value=1 <?= (isset($_GET["OptionToCompare"]) && $_GET["OptionToCompare"] == 1) ? "selected" : "" ?>> Bigger than</option>
+        <option value=2 <?= (isset($_GET["OptionToCompare"]) && $_GET["OptionToCompare"] == 2) ? "selected" : "" ?>> Smaller than</option>
     </select>
-    <input name="PriceToCompareAgainst" type="number"> 
+    <input name="PriceToCompareAgainst" type="number" step="0.01" value="<?= (isset($_GET["PriceToCompareAgainst"])) ? $_GET["PriceToCompareAgainst"] : "" ?>"> 
     <button type="submit">Filter</button>
 
    </form>
@@ -33,10 +33,36 @@
                 $newProductLine=fgets($productFile);
                 $oneProductArrayItems = explode(";", $newProductLine);
                 if(count($oneProductArrayItems) == 6){
+                    
+                    $bDisplayItem = true;
 
                     if(isset($_GET["OptionToCompare"],$_GET["PriceToCompareAgainst"],)){
                     
+                        if($_GET["OptionToCompare"]==0){
+                            //print("Comparing item prices<br>");
+                            //print($oneProductArrayItems[2]);
+                            //print("Comparing against:".$_GET["PriceToCompareAgainst"]);
+                            
+                            if($oneProductArrayItems[2]!=$_GET["PriceToCompareAgainst"]){
+                                $bDisplayItem = false;
+                                //print("SUCCESS - HIDE THIS ITEM");
+                            }
+                                
+                        }
+                        if($_GET["OptionToCompare"]==1){
+                                if($oneProductArrayItems[2]<$_GET["PriceToCompareAgainst"])
+                                $bDisplayItem = false;
+                            
+                        }
+                        if($_GET["OptionToCompare"]==2){
+                                if($oneProductArrayItems[2]>$_GET["PriceToCompareAgainst"])
+                                $bDisplayItem = false;
+                            
+                        }
                     }
+
+
+                    if($bDisplayItem){
         ?>
 
                 <div class="oneItem">
@@ -53,6 +79,7 @@
                 </div>
 
         <?php
+                    }
                 }
             }
         ?>
